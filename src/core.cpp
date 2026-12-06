@@ -325,7 +325,7 @@ class FlatAlgorithm {
         bt_column_(rowsize_),
         columns_(columns),
         save_basis_(save_basis),
-        basis_column_(save_basis ? rowsize_ : 0),
+        basis_column_(save_basis ? columns.size() : 0),
         basis_(basis),
         pivot_table_(rowsize_, -1) {}
 

@@ -171,6 +171,25 @@ def test_FlatMatrix_reduce_basis_computation():
     assert basis == expected
 
 
+@pytest.mark.parametrize("num_vertices", [3, 61, 62, 64, 100, 5000])
+def test_FlatMatrix_basis_with_many_columns(num_vertices):
+    # The number of columns is larger than the number of rows appearing
+    # in the columns. The basis vectors should be indexed by columns.
+    n = num_vertices
+    bm = mphhc.FlatMatrix(1, save_basis=True)
+
+    for i in range(n):
+        bm.set_dim_col(i, 0, [])
+    bm.set_dim_col(n, 1, [0, 1])
+    bm.set_dim_col(n + 1, 1, [1, 2])
+    bm.set_dim_col(n + 2, 1, [0, 2])
+
+    bm.reduce()
+
+    expected = [[i] for i in range(n + 2)] + [[n, n + 1, n + 2]]
+    assert bm.basis() == expected
+
+
 def test_Matrix_lows():
     bm = mphhc.Matrix(2)
     bm.set_dim_col(0, 0, [])

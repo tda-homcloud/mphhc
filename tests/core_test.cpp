@@ -377,3 +377,26 @@ TEST(FlatBoundaryMatrixTest, Basis) {
 
   ASSERT_EQ(basis, expected);
 }
+
+// The number of columns is larger than the number of rows appearing
+// in the columns. The basis vectors should be indexed by columns.
+TEST(FlatBoundaryMatrixTest, BasisWithManyColumns) {
+  using C = mphhc::Column;
+
+  for (Index num_vertices : {3, 61, 62, 64, 100, 5000}) {
+    FlatBoundaryMatrix bm(1, true);
+
+    for (Index i = 0; i < num_vertices; ++i) bm.SetMimCol(i, 0, C{});
+    bm.SetMimCol(num_vertices, 1, C{0, 1});
+    bm.SetMimCol(num_vertices + 1, 1, C{1, 2});
+    bm.SetMimCol(num_vertices + 2, 1, C{0, 2});
+    bm.Reduce();
+
+    auto basis = bm.Basis();
+
+    ASSERT_EQ(basis.size(), static_cast<std::size_t>(num_vertices + 3));
+    for (Index i = 0; i < num_vertices + 2; ++i) ASSERT_EQ(basis[i], C{i});
+    ASSERT_EQ(basis[num_vertices + 2],
+              (C{num_vertices, num_vertices + 1, num_vertices + 2}));
+  }
+}
